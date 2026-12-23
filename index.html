@@ -24,7 +24,7 @@
   <meta name="twitter:description" content="Train your mix ear with real knobs, real beats and short katas. EQ, compression, balance, width and more. Coming soon on iOS and Android.">
   <meta name="twitter:image" content="https://mixkata.com/img/og-v2.png">
   <link rel="preload" href="fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
   <script src="kata.js?v=1" defer></script>
 </head>
 <body>
@@ -424,16 +424,17 @@
 
   <script>
     (function () {
-      var art = document.querySelector(".hero-art");
       var front = document.querySelector(".hero-art .front");
       var back = document.querySelector(".hero-art .back");
-      var header = document.querySelector(".top");
       var hero = document.querySelector(".hero");
-      if (!art || !front || !back || !header || !hero || !window.requestAnimationFrame) return;
+      if (!front || !back || !hero || !window.requestAnimationFrame) return;
       var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
       var wide = window.matchMedia("(min-width: 961px)");
       var ticking = false, active = false;
-      var FRONT_RATE = 0.09, BACK_RATE = 0.05, LIMIT = 64, GAP = 12;
+      // Linear rates: the front phone runs ahead of the page, the back phone lags behind it.
+      var FRONT_RATE = 0.22, BACK_RATE = 0.14;
+      // The back phone may drift down into the empty top of the next section, never onto its text.
+      var BACK_MAX = 110;
       var docTop = function (el) { var t = 0; while (el) { t += el.offsetTop; el = el.offsetParent; } return t; };
 
       function clear() {
@@ -445,18 +446,11 @@
       function update() {
         ticking = false;
         if (reduce.matches || !wide.matches) { clear(); return; }
-        var y = window.scrollY || window.pageYOffset;
-        var artTop = docTop(art);
-        var headH = header.offsetHeight;
-        // Room before a phone would slide under the sticky header, measured from its resting place.
-        var roomF = Math.max(0, docTop(front) - artTop + (artTop - headH) - GAP);
-        // Room before the back phone, which drifts down, would reach the bottom of the hero.
-        var heroBottom = docTop(hero) + hero.offsetHeight;
-        var roomDown = Math.max(0, heroBottom - (docTop(back) + back.offsetHeight) - GAP);
-        // Never push the front phone under the header sooner than scrolling alone would.
-        var headroom = Math.max(0, docTop(front) - y - headH - GAP);
-        var f = -Math.min(y * FRONT_RATE, LIMIT, roomF, headroom);
-        var b = Math.min(y * BACK_RATE, LIMIT, roomDown);
+        var y = Math.max(0, window.scrollY || window.pageYOffset);
+        // Once the hero is fully scrolled past, hold the last values.
+        if (y > docTop(hero) + hero.offsetHeight + 200 && active) return;
+        var f = -y * FRONT_RATE;
+        var b = Math.min(y * BACK_RATE, BACK_MAX);
         front.style.transform = "translate3d(0," + f.toFixed(2) + "px,0)";
         back.style.transform = "translate3d(0," + b.toFixed(2) + "px,0)";
         if (!active) { front.style.willChange = "transform"; back.style.willChange = "transform"; active = true; }
