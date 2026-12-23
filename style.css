@@ -91,7 +91,15 @@ button:disabled { opacity: .6; cursor: default; }
   padding: 2.9%; border-radius: 15.5% / 7.4%; background: linear-gradient(145deg, #4A4640, #1C1A17 22%, #12110F 78%, #35312B);
   box-shadow: inset 0 0 0 1px rgba(255, 246, 230, .14), 0 2px 4px rgba(40, 32, 20, .2), 0 36px 60px -28px rgba(50, 40, 24, .5);
 }
-.phone img { width: 100%; border-radius: 13% / 6%; }
+.phone picture {
+  --pt: clamp(13px, 6.8%, 22px); --pb: clamp(11px, 5.4%, 18px);
+  display: block; overflow: hidden; border-radius: 13% / 6%;
+  padding: var(--pt) 0 var(--pb);
+  background: linear-gradient(to bottom, #F7F6F2 0 var(--pt), #F3F2EE var(--pt) calc(100% - var(--pb)), #F7F6F2 calc(100% - var(--pb)));
+}
+.phone.dark picture { background: linear-gradient(to bottom, #12110F 0 var(--pt), #11100E var(--pt) calc(100% - var(--pb)), #12110F calc(100% - var(--pb))); }
+.phone.dojo picture { background: linear-gradient(to bottom, #30281D 0, #2E261C 40px, #1A1713 200px, #12110F 45%, #12110F 100%); }
+.phone img { display: block; width: 100%; height: auto; }
 .hero-art { position: relative; height: 660px; }
 .hero-art > div { position: absolute; }
 .hero-art .front { width: 292px; left: 4%; bottom: 0; }

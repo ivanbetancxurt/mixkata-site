@@ -24,7 +24,7 @@
   <meta name="twitter:description" content="Train your mix ear with real knobs, real beats and short katas. EQ, compression, balance, width and more. Coming soon on iOS and Android.">
   <meta name="twitter:image" content="https://mixkata.com/img/og-v2.png">
   <link rel="preload" href="fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
   <script src="kata.js?v=1" defer></script>
 </head>
 <body>
@@ -75,7 +75,7 @@
         <p class="hero-try"><a href="#kata">Or try a kata right here<span aria-hidden="true"> &darr;</span></a></p>
       </div>
       <div class="hero-art">
-        <div class="back"><div class="phone"><picture><source srcset="img/app/02-dark-dojo-daily-kata.webp" type="image/webp"><img src="img/app/02-dark-dojo-daily-kata.png" width="780" height="1688" alt="The MixKata Dojo in dark mode, with the belt rack and the Daily Kata" decoding="async"></picture></div></div>
+        <div class="back"><div class="phone dark dojo"><picture><source srcset="img/app/02-dark-dojo-daily-kata.webp" type="image/webp"><img src="img/app/02-dark-dojo-daily-kata.png" width="780" height="1688" alt="The MixKata Dojo in dark mode, with the belt rack and the Daily Kata" decoding="async"></picture></div></div>
         <div class="front"><div class="phone"><picture><source srcset="img/app/03-light-first-kata-compressor.webp" type="image/webp"><img src="img/app/03-light-first-kata-compressor.png" width="780" height="1688" alt="A MixKata compressor kata, with two brushed metal knobs under a dark glass meter" decoding="async"></picture></div></div>
       </div>
     </section>
@@ -157,7 +157,7 @@
           <p>Your first move is a real one. Drag the knob up and listen for the hats to arrive.</p>
         </li>
         <li class="shot">
-          <div class="phone"><picture><source srcset="img/app/02-dark-dojo-daily-kata.webp" type="image/webp"><img src="img/app/02-dark-dojo-daily-kata.png" width="780" height="1688" alt="App screen in dark mode: the Dojo, with a rack of belts, the Daily Kata and a round of five katas" loading="lazy" decoding="async"></picture></div>
+          <div class="phone dark dojo"><picture><source srcset="img/app/02-dark-dojo-daily-kata.webp" type="image/webp"><img src="img/app/02-dark-dojo-daily-kata.png" width="780" height="1688" alt="App screen in dark mode: the Dojo, with a rack of belts, the Daily Kata and a round of five katas" loading="lazy" decoding="async"></picture></div>
           <p class="mono label">Dojo</p>
           <h3>Come back to the rack.</h3>
           <p>Your belt, a round of five katas, and one Daily Kata that is the same for everyone.</p>
@@ -169,7 +169,7 @@
           <p>Set threshold and ratio by ear. Flip between yours, the target and dry as often as you like.</p>
         </li>
         <li class="shot">
-          <div class="phone"><picture><source srcset="img/app/05-dark-width-by-hand-result.webp" type="image/webp"><img src="img/app/05-dark-width-by-hand-result.png" width="780" height="1688" alt="App screen in dark mode: a stereo width result scored 100 out of 100, with an explanation" loading="lazy" decoding="async"></picture></div>
+          <div class="phone dark"><picture><source srcset="img/app/05-dark-width-by-hand-result.webp" type="image/webp"><img src="img/app/05-dark-width-by-hand-result.png" width="780" height="1688" alt="App screen in dark mode: a stereo width result scored 100 out of 100, with an explanation" loading="lazy" decoding="async"></picture></div>
           <p class="mono label">Stereo width</p>
           <h3>Lock in. See the truth.</h3>
           <p>Every answer shows what was really done, plus one cue for what to listen for next time.</p>
@@ -181,7 +181,7 @@
           <p>Ten skills across seven belts. The brighter the light, the more often you heard it.</p>
         </li>
         <li class="shot">
-          <div class="phone"><picture><source srcset="img/app/04-dark-mixdown-cut.webp" type="image/webp"><img src="img/app/04-dark-mixdown-cut.png" width="780" height="1688" alt="App screen in dark mode: the Mixdown kata, with an EQ cut at 240 Hz on the glass display" loading="lazy" decoding="async"></picture></div>
+          <div class="phone dark"><picture><source srcset="img/app/04-dark-mixdown-cut.webp" type="image/webp"><img src="img/app/04-dark-mixdown-cut.png" width="780" height="1688" alt="App screen in dark mode: the Mixdown kata, with an EQ cut at 240 Hz on the glass display" loading="lazy" decoding="async"></picture></div>
           <p class="mono label">Mixdown</p>
           <h3>Set the faders. Make one cut.</h3>
           <p>Two moves, one mix. The Mixdown opens at green belt, when balance and EQ meet.</p>
@@ -419,6 +419,54 @@
             showError(err.message || "Please try again in a moment.");
           });
       });
+    })();
+  </script>
+
+  <script>
+    (function () {
+      var art = document.querySelector(".hero-art");
+      var front = document.querySelector(".hero-art .front");
+      var back = document.querySelector(".hero-art .back");
+      var header = document.querySelector(".top");
+      var hero = document.querySelector(".hero");
+      if (!art || !front || !back || !header || !hero || !window.requestAnimationFrame) return;
+      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+      var wide = window.matchMedia("(min-width: 961px)");
+      var ticking = false, active = false;
+      var FRONT_RATE = 0.09, BACK_RATE = 0.05, LIMIT = 64, GAP = 12;
+      var docTop = function (el) { var t = 0; while (el) { t += el.offsetTop; el = el.offsetParent; } return t; };
+
+      function clear() {
+        if (!active) return;
+        front.style.transform = ""; back.style.transform = "";
+        front.style.willChange = ""; back.style.willChange = "";
+        active = false;
+      }
+      function update() {
+        ticking = false;
+        if (reduce.matches || !wide.matches) { clear(); return; }
+        var y = window.scrollY || window.pageYOffset;
+        var artTop = docTop(art);
+        var headH = header.offsetHeight;
+        // Room before a phone would slide under the sticky header, measured from its resting place.
+        var roomF = Math.max(0, docTop(front) - artTop + (artTop - headH) - GAP);
+        // Room before the back phone, which drifts down, would reach the bottom of the hero.
+        var heroBottom = docTop(hero) + hero.offsetHeight;
+        var roomDown = Math.max(0, heroBottom - (docTop(back) + back.offsetHeight) - GAP);
+        // Never push the front phone under the header sooner than scrolling alone would.
+        var headroom = Math.max(0, docTop(front) - y - headH - GAP);
+        var f = -Math.min(y * FRONT_RATE, LIMIT, roomF, headroom);
+        var b = Math.min(y * BACK_RATE, LIMIT, roomDown);
+        front.style.transform = "translate3d(0," + f.toFixed(2) + "px,0)";
+        back.style.transform = "translate3d(0," + b.toFixed(2) + "px,0)";
+        if (!active) { front.style.willChange = "transform"; back.style.willChange = "transform"; active = true; }
+      }
+      function request() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
+      window.addEventListener("scroll", request, { passive: true });
+      window.addEventListener("resize", request, { passive: true });
+      window.addEventListener("load", request);
+      if (reduce.addEventListener) { reduce.addEventListener("change", request); wide.addEventListener("change", request); }
+      request();
     })();
   </script>
 </body>
